@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matrix Proof Studio</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <h1>Matrix Proof Studio</h1>
+        <p>
+          Linear maps first: understand what matrices do to bases, span, and vector spaces through proofs plus synchronized visuals.
+        </p>
+      </header>
+      <div class="top-tabs">
+        <button id="tabStudio" type="button" class="tab-button active">Studio</button>
+        <button id="tabNotationLab" type="button" class="tab-button">Proof Notation Lab</button>
+      </div>
+      <p id="appError" class="app-error" hidden></p>
+
+      <main id="studioTab" class="workspace-grid tab-pane">
+        <section class="panel viz-panel">
+          <h2>Vector Space View</h2>
+          <canvas id="matrixCanvas"></canvas>
+          <p id="sceneCaption" class="hint"></p>
+          <p class="hint">
+            Orange: source vector. Green: transformed vector. Orange/green: basis directions. In 3D mode, drag to rotate view.
+          </p>
+          <div class="viz-actions">
+            <div class="button-row">
+              <button id="resetAnimation" type="button">Reset Animation</button>
+              <button id="playAnimation" type="button">Play Transform</button>
+            </div>
+            <label for="progressSlider">Interpolation \(t\)</label>
+            <input id="progressSlider" type="range" min="0" max="1" step="0.001" value="0" />
+          </div>
+        </section>
+
+        <section class="panel proof-panel">
+          <h2>Proof Context</h2>
+          <p id="lessonOverview"></p>
+          <p id="lessonNotation" class="math-text"></p>
+
+          <div class="theorem-box">
+            <h3>Theorem Focus</h3>
+            <p id="lessonTheorem" class="math-text"></p>
+          </div>
+
+          <label for="proofSelect">Proof method</label>
+          <select id="proofSelect"></select>
+          <p id="proofStrategy" class="hint"></p>
+
+          <div class="proof-actions">
+            <button id="proofPrev" type="button">Previous Line</button>
+            <button id="proofNext" type="button">Next Line</button>
+            <button id="openIntuition" type="button" class="icon-button" aria-label="Open intuition">i</button>
+            <button id="expandProof" type="button">Expand Full Proof</button>
+          </div>
+
+          <p id="currentEquation" class="current-equation math-text"></p>
+          <div id="proofViewport" class="proof-viewport" aria-live="polite"></div>
+        </section>
+
+        <section class="panel input-panel">
+          <h2>Transformation Controls</h2>
+
+          <div class="control-grid">
+            <div>
+              <label for="lessonSelect">Lesson</label>
+              <select id="lessonSelect"></select>
+              <p id="lessonShortBlurb" class="hint"></p>
+            </div>
+
+            <div>
+              <label for="visualMode">Visualization</label>
+              <select id="visualMode">
+                <option value="2d">2D (plane)</option>
+                <option value="3d">3D (full 3x3 map)</option>
+              </select>
+              <p class="hint">In 3D mode, transformations use the full \(3\times3\) matrices \(A,B\) on \(\mathbb{R}^3\).</p>
+            </div>
+
+            <div>
+              <label for="operationSelect">Operation</label>
+              <select id="operationSelect">
+                <option value="applyA">Apply A to v</option>
+                <option value="applyB">Apply B to v</option>
+                <option value="addAB">Apply (A + B) to v</option>
+                <option value="multiplyAB">Apply AB to v</option>
+                <option value="multiplyBA">Apply BA to v</option>
+              </select>
+              <p id="operationHint" class="hint"></p>
+            </div>
+          </div>
+          <div class="control-actions">
+            <button id="randomizeAB" type="button">Generate Random A and B</button>
+          </div>
+
+          <div class="matrix-row">
+            <div class="matrix-card">
+              <h3>Matrix A</h3>
+              <div class="matrix-shell">
+                <div class="matrix-grid matrix-grid-3">
+                  <input id="a11" type="number" step="1" value="1" />
+                  <input id="a12" type="number" step="1" value="1" />
+                  <input id="a13" class="m3" type="number" step="1" value="0" />
+                  <input id="a21" type="number" step="1" value="0" />
+                  <input id="a22" type="number" step="1" value="1" />
+                  <input id="a23" class="m3" type="number" step="1" value="0" />
+                  <input id="a31" class="m3" type="number" step="1" value="0" />
+                  <input id="a32" class="m3" type="number" step="1" value="0" />
+                  <input id="a33" class="m3" type="number" step="1" value="1" />
+                </div>
+              </div>
+            </div>
+            <div class="matrix-card">
+              <h3>Matrix B</h3>
+              <div class="matrix-shell">
+                <div class="matrix-grid matrix-grid-3">
+                  <input id="b11" type="number" step="1" value="0" />
+                  <input id="b12" type="number" step="1" value="-1" />
+                  <input id="b13" class="m3" type="number" step="1" value="0" />
+                  <input id="b21" type="number" step="1" value="1" />
+                  <input id="b22" type="number" step="1" value="0" />
+                  <input id="b23" class="m3" type="number" step="1" value="0" />
+                  <input id="b31" class="m3" type="number" step="1" value="0" />
+                  <input id="b32" class="m3" type="number" step="1" value="0" />
+                  <input id="b33" class="m3" type="number" step="1" value="1" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vector-card">
+            <h3>Vector v</h3>
+            <div class="vector-grid">
+              <input id="vx" type="number" step="1" value="2" />
+              <input id="vy" type="number" step="1" value="1" />
+              <input id="vz" type="number" step="1" value="1" />
+            </div>
+          </div>
+
+          <div class="results-row">
+            <p id="notationPanel" class="notation math-text"></p>
+            <p id="resultPanel" class="result math-text"></p>
+            <div id="calcPanel" class="calc-panel math-text"></div>
+          </div>
+        </section>
+      </main>
+
+      <section id="notationLabTab" class="panel notation-lab tab-pane" hidden>
+        <h2>Proof Notation Lab</h2>
+        <p class="hint">
+          Choose a proof concept and dimension \(n\). Edit matrix entries directly; each step highlights exactly which entries/vectors/scalars the proof is using.
+        </p>
+
+        <div class="lab-controls">
+          <div>
+            <label for="labDimension">Dimension \(n\)</label>
+            <input id="labDimension" type="number" min="2" max="6" step="1" value="3" />
+          </div>
+          <div>
+            <label for="labConcept">Concept</label>
+            <select id="labConcept">
+              <option value="column-image">Column As Image (\(Ae_j=a_j\))</option>
+              <option value="row-dot">Row Dot Product Formula</option>
+              <option value="column-space">Column Space Basis</option>
+              <option value="injective-surjective">Injective/Surjective Test</option>
+            </select>
+          </div>
+          <div>
+            <label for="labRandomize">Matrix</label>
+            <button id="labRandomize" type="button">Random Integer Matrix</button>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <div class="lab-card">
+            <h3>Matrix \(A\)</h3>
+            <div id="labMatrixHost"></div>
+          </div>
+          <div class="lab-card">
+            <h3>Active Vectors/Scalars</h3>
+            <div id="labVectorHost"></div>
+          </div>
+        </div>
+
+        <div class="proof-actions">
+          <button id="labPrev" type="button">Previous Step</button>
+          <button id="labNext" type="button">Next Step</button>
+          <button id="labReset" type="button">Reset Steps</button>
+          <p id="labStepCounter" class="hint"></p>
+        </div>
+
+        <p id="labEquation" class="current-equation math-text"></p>
+        <div class="lab-explanation">
+          <p id="labWhat" class="proof-line-main"></p>
+          <p id="labWhy" class="proof-line-just"></p>
+        </div>
+      </section>
+    </div>
+
+    <div id="intuitionModal" class="modal" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Intuition</h3>
+          <button id="closeIntuition" type="button">Close</button>
+        </div>
+        <p id="intuitionBody"></p>
+      </div>
+    </div>
+
+    <div id="fullProofModal" class="modal" hidden>
+      <div class="modal-card large">
+        <div class="modal-header">
+          <h3>Full Proof</h3>
+          <button id="closeFullProof" type="button">Close</button>
+        </div>
+        <div id="fullProofViewport" class="proof-viewport full"></div>
+      </div>
+    </div>
+
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [
+            ["\\(", "\\)"],
+            ["$", "$"]
+          ]
+        },
+        svg: { fontCache: "global" }
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script defer src="./main.js"></script>
+  </body>
+</html>
